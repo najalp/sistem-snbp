@@ -2,14 +2,14 @@
 # Otomasi setup environment: import skema, opsional isi data dummy & hitung ranking.
 #
 # Pemakaian:
-#   bash tools/setup.sh                          # import skema saja
-#   SEED_SISWA=1000 bash tools/setup.sh          # import + 1000 siswa + hitung
-#   SEED_SISWA=1000 RESET=1 bash tools/setup.sh  # hapus data lama lalu seed ulang
+#   bash core/tools/setup.sh                          # import skema saja
+#   SEED_SISWA=1000 bash core/tools/setup.sh          # import + 1000 siswa + hitung
+#   SEED_SISWA=1000 RESET=1 bash core/tools/setup.sh  # hapus data lama lalu seed ulang
 #
 # Environment: DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME (sama seperti koneksi.php)
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DB_HOST="${DB_HOST:-localhost}"
 DB_PORT="${DB_PORT:-3306}"
 DB_USER="${DB_USER:-root}"
@@ -28,7 +28,7 @@ if [[ -n "$DB_PASS" ]]; then
 fi
 
 echo "== Import skema ke database '$DB_NAME' =="
-sed "s/\bdb_snbp\b/$DB_NAME/g" "$ROOT/db_snbp.sql" | "${MYSQL[@]}"
+sed "s/\bdb_snbp\b/$DB_NAME/g" "$PROJECT_ROOT/database/db_snbp.sql" | "${MYSQL[@]}"
 
 export DB_HOST DB_PORT DB_USER DB_PASS DB_NAME
 
@@ -38,12 +38,12 @@ if [[ "$SEED_SISWA" != "0" ]]; then
         opsi+=(--reset)
     fi
     echo "== Mengisi $SEED_SISWA siswa dummy =="
-    php "$ROOT/tools/seeder.php" "${opsi[@]}"
+    php "$PROJECT_ROOT/core/tools/seeder.php" "${opsi[@]}"
 
     if [[ "${HITUNG:-1}" == "1" ]]; then
         echo "== Menghitung ranking =="
-        php "$ROOT/tools/hitung.php" --batas="${BATAS:-75}"
+        php "$PROJECT_ROOT/core/tools/hitung.php" --batas="${BATAS:-75}"
     fi
 fi
 
-echo "Selesai. Jalankan: php -S 127.0.0.1:8000 (dari direktori $ROOT)"
+echo "Selesai. Jalankan: php -S 127.0.0.1:8000 (dari direktori $PROJECT_ROOT)"

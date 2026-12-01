@@ -12,8 +12,8 @@ Aturan perhitungan (lihat Design.md):
                   yang sama, diurutkan berdasarkan nama lalu id (tie-break).
 
 Pemakaian:
-    python3 engine/kalkulasi.py --input data.json --output hasil.json
-    cat data.json | python3 engine/kalkulasi.py
+    python3 core/engine/kalkulasi.py --input data.json --output hasil.json
+    cat data.json | python3 core/engine/kalkulasi.py
 """
 
 from __future__ import annotations

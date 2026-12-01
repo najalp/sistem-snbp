@@ -7,7 +7,7 @@ require_once __DIR__ . '/fungsi.php';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - Sistem SNBP</title>
-    <link rel="stylesheet" href="style_login.css">
+    <link rel="stylesheet" href="assets/css/style_login.css">
 </head>
 <body class="login-page">
     <main class="login-card">

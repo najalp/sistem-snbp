@@ -15,7 +15,7 @@ siswa *eligible* SNBP.
 - Export laporan ke **CSV** dan **Excel (`.xls`)**; tombol **Cetak/PDF**
   menggunakan print browser.
 - Seeder data dummy deterministik untuk pengujian ribuan siswa.
-- Unit test Python + uji integrasi skema/seeder/engine/validasi SQL.
+- Skrip pemeriksaan sintaks PHP, Python, dan Bash.
 
 ## Teknologi
 
@@ -26,23 +26,25 @@ siswa *eligible* SNBP.
 ## Struktur Direktori
 
 ```text
-sistem_snbp/
-├── engine/
-│   ├── kalkulasi.py        # Engine murni: rata-rata, predikat, ranking
-│   └── jalankan.php        # Jembatan PHP -> Python -> tabel snbp_score
-├── pages/                  # Halaman: beranda, siswa, nilai, laporan
-├── proses/                 # Handler POST (CRUD, input nilai, hitung)
-├── tools/
-│   ├── seeder.php          # Generator data dummy
-│   └── hitung.php          # CLI hitung ranking
-├── tests/
-│   ├── test_kalkulasi.py   # Unit test engine
-│   └── uji_integrasi.sh    # Uji end-to-end (DB + seeder + engine)
-├── index.php               # Router utama
-├── export.php              # Export CSV/Excel
-├── db_snbp.sql             # Skema + data demo + index
-├── koneksi.php             # Koneksi DB (mendukung environment variable)
-└── fungsi.php              # Helper: escape, URL, flash, CSRF, auth
+sistem_snbp_final/
+├── assets/
+│   ├── css/                # style.css, style_login.css
+│   ├── js/
+│   └── img/
+├── core/
+│   ├── engine/             # kalkulasi.py, jalankan.php
+│   └── tools/              # seeder.php, setup.sh, hitung.php
+├── database/
+│   └── db_snbp.sql
+├── pages/                  # Halaman yang di-include oleh router
+├── proses/                 # Handler POST/action
+├── index.php               # Entry point dan router
+├── login.php
+├── logout.php
+├── cek_login.php
+├── koneksi.php
+├── fungsi.php
+└── README.md
 ```
 
 ## Instalasi
@@ -50,7 +52,7 @@ sistem_snbp/
 1. Import skema database (idempoten, aman diulang):
 
    ```bash
-   mysql -u root -p < db_snbp.sql
+   mysql -u root -p < database/db_snbp.sql
    ```
 
 2. Sesuaikan koneksi bila perlu. Default: host `localhost`, user `root`,
@@ -68,34 +70,6 @@ sistem_snbp/
 
 4. Buka <http://127.0.0.1:8000/login.php>.
    Login default: **admin / admin123**.
-
-## Menjalankan dengan XAMPP
-
-XAMPP 8.3.37 tersedia di `/opt/lampp`, tetapi instalasi standarnya membutuhkan
-root dan port 80/3306 sudah dipakai Apache/MariaDB sistem. Karena itu tersedia
-instalasi XAMPP **user-space** di `~/xampp-user` (memakai biner XAMPP resmi,
-tanpa mengubah layanan sistem):
-
-```bash
-xampp start      # Apache :8080 + MariaDB :3307
-xampp status
-xampp stop
-```
-
-- Aplikasi: <http://localhost:8080/sistem_snbp/>
-- phpMyAdmin: <http://localhost:8080/phpmyadmin/> (root, tanpa password)
-- Database: `db_snbp` di `127.0.0.1:3307`, data di `~/xampp-user/mysql/data`
-- Log: `~/xampp-user/logs/` (`error_log`, `mysql.err`)
-
-Untuk menjalankan seeder/engine lewat CLI terhadap database XAMPP:
-
-```bash
-export DB_HOST=127.0.0.1 DB_PORT=3307 DB_USER=root DB_PASS= DB_NAME=db_snbp
-php tools/seeder.php --siswa=1000 --reset --hitung
-```
-
-Konfigurasi Apache hasil generate ada di `~/xampp-user/etc/httpd.conf`
-(dibuat ulang dengan `python3 ~/xampp-user/bin/build-httpd-conf.py`).
 
 ## Alur Pemakaian
 
@@ -118,10 +92,10 @@ Aturan perhitungan (sesuai `Design.md`):
 
 ```bash
 # 1000 siswa x 5 semester x 6 mapel, lalu hitung ranking
-php tools/seeder.php --siswa=1000 --reset --hitung
+php core/tools/seeder.php --siswa=1000 --reset --hitung
 
 # 5000 siswa, data deterministik dengan seed tertentu
-php tools/seeder.php --siswa=5000 --seed=7 --reset
+php core/tools/seeder.php --siswa=5000 --seed=7 --reset
 
 # Opsi: --semester=N --batch=N --batas=75
 ```
@@ -134,9 +108,9 @@ engine untuk 2.000 siswa sekitar 1,5 detik.
 ## Setup Otomatis
 
 ```bash
-bash tools/setup.sh                          # import skema saja
-SEED_SISWA=1000 bash tools/setup.sh          # import + 1000 siswa + hitung ranking
-SEED_SISWA=1000 RESET=1 bash tools/setup.sh  # hapus data lama lalu seed ulang
+bash core/tools/setup.sh                          # import skema saja
+SEED_SISWA=1000 bash core/tools/setup.sh          # import + 1000 siswa + hitung ranking
+SEED_SISWA=1000 RESET=1 bash core/tools/setup.sh  # hapus data lama lalu seed ulang
 ```
 
 ## Menjalankan Engine
@@ -146,35 +120,23 @@ SEED_SISWA=1000 RESET=1 bash tools/setup.sh  # hapus data lama lalu seed ulang
 - Dari CLI:
 
   ```bash
-  php tools/hitung.php --batas=75
+  php core/tools/hitung.php --batas=75
   ```
 
 Engine Python juga dapat dipakai mandiri (tanpa database):
 
 ```bash
 echo '{"batas":75,"siswa":[{"id":"S1","nama":"Andi","nilai":[{"nilai_angka":80},{"nilai_angka":90}]}]}' \
-  | python3 engine/kalkulasi.py --pretty
+  | python3 core/engine/kalkulasi.py --pretty
 ```
 
-## Pengujian
+## Pemeriksaan sintaks
 
 ```bash
-# Unit test engine (tanpa database)
-python3 tests/test_kalkulasi.py
-
-# Uji integrasi: sintaks PHP + unit test + import skema + seeder + engine + validasi SQL
-db_snbp_uji dibuat otomatis lalu dihapus, gunakan KEEP=1 untuk menyimpannya.
-DB_HOST=127.0.0.1 DB_PORT=3306 DB_USER=root bash tests/uji_integrasi.sh
-# DB_NAME harus database khusus uji (default db_snbp_uji)
+find . -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+python3 -c "from pathlib import Path; compile(Path('core/engine/kalkulasi.py').read_text(), 'core/engine/kalkulasi.py', 'exec')"
+bash -n core/tools/setup.sh
 ```
-
-Validasi integrasi mencakup:
-
-- Semua siswa memiliki skor setelah engine dijalankan.
-- Rata-rata engine sama dengan `AVG()` MySQL (toleransi 0,001).
-- Predikat konsisten dengan batas kelulusan.
-- Peringkat dimulai dari 1 dan berakhir di jumlah siswa.
-- Seeder `--reset` tidak menggandakan data (idempoten).
 
 ## Catatan Keamanan
 

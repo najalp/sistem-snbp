@@ -5,7 +5,7 @@
  */
 require_once dirname(__DIR__) . '/fungsi.php';
 require_once dirname(__DIR__) . '/koneksi.php';
-require_once dirname(__DIR__) . '/engine/jalankan.php';
+require_once dirname(__DIR__) . '/core/engine/jalankan.php';
 require_login();
 require_post();
 

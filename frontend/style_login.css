@@ -1,8 +1,0 @@
-* { box-sizing:border-box; }
-body.login-page { min-height:100vh; display:grid; place-items:center; margin:0; background:linear-gradient(135deg,#edf4fb,#f7f9fc); color:#243447; font:15px/1.5 Arial,sans-serif; }
-.login-card { width:min(420px,calc(100% - 32px)); padding:28px; border:1px solid #dfe6ef; border-radius:10px; background:#fff; box-shadow:0 10px 30px rgba(31,78,121,.12); }
-.login-card h1 { margin:0 0 4px; text-align:center; } .login-card p { margin:0 0 20px; color:#6b7c8d; text-align:center; }
-.login-card form { display:grid; gap:8px; } .login-card label { margin-top:6px; font-weight:bold; }
-.login-card input { height:42px; padding:8px 10px; border:1px solid #bcc8d4; border-radius:6px; }
-.btn { height:42px; margin-top:12px; border:0; border-radius:6px; font-weight:bold; cursor:pointer; } .btn-primary { background:#1f4e79; color:#fff; }
-.alert { margin-bottom:12px; padding:9px 11px; border-radius:6px; } .alert.success { background:#edf8f1; color:#157347; } .alert.error { background:#fff1f2; color:#b02a37; }

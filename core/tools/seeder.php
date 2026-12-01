@@ -3,8 +3,8 @@
  * Seeder dummy data untuk pengujian beban & tampilan Sistem SNBP.
  *
  * Contoh:
- *   php tools/seeder.php --siswa=1000 --reset --hitung
- *   php tools/seeder.php --siswa=5000 --seed=7
+ *   php core/tools/seeder.php --siswa=1000 --reset --hitung
+ *   php core/tools/seeder.php --siswa=5000 --seed=7
  *
  * Data yang dibuat deterministik (bila --seed tetap) sehingga hasil
  * pengujian dapat diulang. Seeder tidak menghitung ranking kecuali
@@ -15,7 +15,7 @@ if (PHP_SAPI !== 'cli') {
     exit('Script ini hanya dapat dijalankan dari CLI.' . PHP_EOL);
 }
 
-require_once dirname(__DIR__) . '/koneksi.php';
+require_once dirname(__DIR__, 2) . '/koneksi.php';
 
 const MAPEL = ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'Fisika', 'Kimia', 'Biologi'];
 const NAMA_DEPAN = [
@@ -49,7 +49,7 @@ function parse_args(array $argv): array
         } elseif ($arg === '--hitung') {
             $opsi['hitung'] = true;
         } elseif ($arg === '--help' || $arg === '-h') {
-            echo "Pemakaian: php tools/seeder.php [--siswa=1000] [--semester=5] [--seed=42]" . PHP_EOL;
+            echo "Pemakaian: php core/tools/seeder.php [--siswa=1000] [--semester=5] [--seed=42]" . PHP_EOL;
             echo "                           [--reset] [--hitung] [--batas=75]" . PHP_EOL;
             exit(0);
         } elseif (preg_match('/^--([a-z]+)=(.+)$/', $arg, $m)) {
