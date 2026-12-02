@@ -20,7 +20,7 @@ siswa *eligible* SNBP.
 ## Teknologi
 
 - PHP 8.x (native), MySQL/MariaDB
-- Python 3 (engine kalkulasi, tanpa dependensi eksternal)
+- Python 3 (engine kalkulasi)
 - HTML5 + CSS
 
 ## Struktur Direktori
